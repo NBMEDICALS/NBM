@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Verified pharmacy staff member profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "pharmacist", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Admin-approved email allowlist entry allowing verified Google accounts to join pharmacy staff.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "pharmacist", "staff"] },
+        "invitedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "invitedBy", "createdAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted marker document granting pharmacy owner/admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "InventoryBatch": {
+      "title": "InventoryBatch",
+      "description": "Single tracked pharmacy batch with barcode, expiry date, stock count, and reorder threshold.",
+      "type": "object",
+      "properties": {
+        "medicineName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "genericName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "dosageForm": { "type": "string", "enum": ["Tablets", "Capsules", "Syrup", "Cream", "Inhaler", "Eye Drops", "Sachet", "Spray", "Injection"] },
+        "packSize": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "barcode": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^[0-9A-Za-z\\-]+$" },
+        "batchCode": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[0-9A-Za-z\\-]+$" },
+        "rackLocation": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "supplier": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quantity": { "type": "integer" },
+        "reorderThreshold": { "type": "integer" },
+        "maxStock": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "expiryDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "prescriptionRequired": { "type": "boolean" },
+        "reorderStatus": { "type": "string", "enum": ["none", "flagged", "ordered"] },
+        "batchStatus": { "type": "string", "enum": ["active", "quarantined", "return_pending"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["medicineName", "genericName", "dosageForm", "packSize", "barcode", "batchCode", "rackLocation", "supplier", "quantity", "reorderThreshold", "maxStock", "unitPrice", "expiryDate", "prescriptionRequired", "reorderStatus", "batchStatus", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "InventoryLog": {
+      "title": "InventoryLog",
+      "description": "Immutable stock movement and compliance audit log entry.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "medicineName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "enum": ["created", "stock_adjust", "reorder_flag", "reorder_ordered", "reorder_received", "status_change", "threshold_edit"] },
+        "delta": { "type": "integer" },
+        "newQuantity": { "type": "integer" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "actorRole": { "type": "string", "enum": ["admin", "pharmacist", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "batchCode", "medicineName", "action", "delta", "newQuantity", "note", "actorUid", "actorName", "actorRole", "createdAt"]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "Live customer medicine or prescription order sent to New Barakkath Medicals.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "customerEmail": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "deliveryMode": { "type": "string", "enum": ["delivery", "pickup"] },
+        "addressOrStore": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "paymentMethod": { "type": "string", "enum": ["upi", "card", "cod"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "cod_due", "paid"] },
+        "stage": { "type": "string", "enum": ["placed", "pharmacist_review", "packed", "out_for_delivery", "delivered", "cancelled"] },
+        "hasRxItem": { "type": "boolean" },
+        "prescriptionFileName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "prescriptionStatus": { "type": "string", "enum": ["none", "under_review", "verified", "needs_clarification"] },
+        "pharmacistNote": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "eta": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" },
+        "items": { "type": "array" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerUid", "customerName", "customerEmail", "customerPhone", "deliveryMode", "addressOrStore", "paymentMethod", "paymentStatus", "stage", "hasRxItem", "prescriptionFileName", "prescriptionStatus", "pharmacistNote", "eta", "subtotal", "deliveryFee", "total", "items", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "OrderAttachment": {
+      "title": "OrderAttachment",
+      "description": "Compressed prescription thumbnail preview attached to a customer order (kept in subcollection to avoid list bloat; strictly under 250KB).",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/webp"] },
+        "dataUrl": { "type": "string", "minLength": 32, "maxLength": 250000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerUid", "fileName", "mimeType", "dataUrl", "createdAt"]
+    },
+    "CustomerOrderLog": {
+      "title": "CustomerOrderLog",
+      "description": "Immutable staff audit entry for order verification, pricing, and delivery transitions.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "action": { "type": "string", "enum": ["rx_verified", "rx_clarification", "stage_update", "bill_updated", "cancelled", "payment_updated"] },
+        "fromStage": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "toStage": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "actorRole": { "type": "string", "enum": ["admin", "pharmacist", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "action", "fromStage", "toStage", "note", "actorUid", "actorName", "actorRole", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Non-sensitive public store counter details (UPI ID, WhatsApp number, GSTIN, Drug License) edited only by admin.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "storePhone": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "upiId": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "gstin": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "drugLicenseNo": { "type": "string", "minLength": 0, "maxLength": 48 },
+        "storeAddress": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "storePhone", "upiId", "gstin", "drugLicenseNo", "storeAddress", "updatedBy", "updatedAt"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "One-time demo seeding marker preventing duplicate batch seeds.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/staffProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StaffProfile" },
+      "description": "Staff user profile documents with RBAC role and private email."
+    },
+    "/staffInvites/{emailKey}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Admin-approved staff email allowlist."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted marker documents identifying pharmacy administrators."
+    },
+    "/inventoryBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/InventoryBatch" },
+      "description": "Batch-level pharmacy inventory records."
+    },
+    "/inventoryLogs/{logId}": {
+      "schema": { "$ref": "#/entities/InventoryLog" },
+      "description": "Append-only audit trail for stock movements."
+    },
+    "/customerOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/CustomerOrder" },
+      "description": "Live customer orders synchronized between patients and pharmacy staff."
+    },
+    "/customerOrders/{orderId}/attachments/{attId}": {
+      "schema": { "$ref": "#/entities/OrderAttachment" },
+      "description": "Compressed prescription thumbnail preview attached to an order."
+    },
+    "/customerOrderLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CustomerOrderLog" },
+      "description": "Append-only audit trail for order verification and fulfillment."
+    },
+    "/storeSettings/{docId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public store counter settings for UPI QR, WhatsApp, and GST bill receipts."
+    },
+    "/appMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "App metadata flags including one-time sample seeding sentinel."
+    }
+  }
+}

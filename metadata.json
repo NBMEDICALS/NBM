@@ -1,0 +1,6 @@
+{
+  "name": "New Barakkath Medicals",
+  "description": "Mobile pharmacy app for New Barakkath Medicals featuring medicine search, OTC categories, prescription upload, dosage and stock details, refill reminders, order tracking, and pharmacist chat or callback requests.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
